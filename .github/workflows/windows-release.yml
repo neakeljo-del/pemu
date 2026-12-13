@@ -18,7 +18,7 @@ jobs:
           msystem: UCRT64
           update: true
           install: >-
-            git zip perl make
+            git zip unzip perl make
             mingw-w64-ucrt-x86_64-binutils mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-freetype mingw-w64-ucrt-x86_64-glm
             mingw-w64-ucrt-x86_64-glew mingw-w64-ucrt-x86_64-libconfig mingw-w64-ucrt-x86_64-tinyxml2
@@ -39,11 +39,13 @@ jobs:
         run: |
           cd $GITHUB_WORKSPACE/cmake-build
           make pgba_windows_release
-          mv *.zip $GITHUB_WORKSPACE
+          unzip -q pgba-*_windows.zip -d pkg_temp
+          ldd pkg_temp/pgba/pgba.exe | grep '/ucrt64/bin/' | awk '{print $3}' | xargs -I '{}' cp -v '{}' pkg_temp/pgba/
+          cd pkg_temp && zip -r $GITHUB_WORKSPACE/pgba_windows_complet.zip pgba
 
       - name: Upload ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: pgba-windows
-          path: '*.zip'
+          name: pgba-windows-complet
+          path: 'pgba_windows_complet.zip'
 
