@@ -34,40 +34,14 @@ jobs:
           mkdir cmake-build && cd cmake-build
           cmake -G "MSYS Makefiles" -DPLATFORM_WINDOWS=ON -DCMAKE_BUILD_TYPE=Release ..
 
-      - name: Build pfbneo
-        run: |
-          cd $GITHUB_WORKSPACE/cmake-build
-          make pfbneo.deps
-          make pfbneo_windows_release
-          mv *.zip $GITHUB_WORKSPACE
-
-      - name: Build pgen
-        run: |
-          cd $GITHUB_WORKSPACE/cmake-build
-          make pgen_windows_release
-          mv *.zip $GITHUB_WORKSPACE
-
-      - name: Build pnes
-        run: |
-          cd $GITHUB_WORKSPACE/cmake-build
-          make pnes_windows_release
-          mv *.zip $GITHUB_WORKSPACE
-
-      - name: Build psnes
-        run: |
-          cd $GITHUB_WORKSPACE/cmake-build
-          make psnes_windows_release
-          mv *.zip $GITHUB_WORKSPACE
-
       - name: Build pgba
         run: |
           cd $GITHUB_WORKSPACE/cmake-build
           make pgba_windows_release
           mv *.zip $GITHUB_WORKSPACE
 
-      - name: Release
-        uses: softprops/action-gh-release@v1
-        if: ${{ startsWith(github.ref, 'refs/tags/') && !env.ACT }}
+      - name: Upload ZIP
+        uses: actions/upload-artifact@v4
         with:
-          files: '*.zip'
-          token: ${{ secrets.GITHUB_TOKEN }}
+          name: pgba-windows
+          path: '*.zip'
